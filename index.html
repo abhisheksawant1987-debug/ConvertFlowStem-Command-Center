@@ -370,8 +370,8 @@ td.late{color:var(--red-dark)}
 /* ── KANBAN ── */
 .kanban{display:grid;grid-template-columns:repeat(var(--kanban-cols,4),minmax(0,1fr));gap:12px}
 .kanban-col{background:var(--side-bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px;min-height:340px;min-width:0}
-/* White task lists in both themes: light-palette tokens scoped to each list */
-.kanban-col{
+/* Dark task lists, white task cards in both themes: light-palette tokens scoped to each card */
+.task-card{
   --surface:#F2F5F3;--surface-2:#EAF0EC;--bg:#FFFFFF;--side-bg:#FFFFFF;
   --border:#DCE4DF;--border-subtle:#EEF3F0;
   --text-primary:#101A14;--text-secondary:#46564C;--text-tertiary:#66766C;
@@ -380,9 +380,12 @@ td.late{color:var(--red-dark)}
   --amber:#D97706;--amber-light:#FDF0D5;--amber-dark:#92400E;
   --red:#DC2626;--red-light:#FDE2E1;--red-dark:#B91C1C;
   --purple:#7C3AED;--purple-light:#EDE5FD;--purple-dark:#6D28D9;
-  color:var(--text-primary);background:#FFFFFF;border-color:#DCE4DF;color-scheme:light}
-.kanban-col .task-card:hover{border-color:var(--green)}
-.kanban-col select{background:#FFFFFF;color:#101A14;border:1px solid #DCE4DF}
+  color:var(--text-primary);background:#FFFFFF!important;border-color:#DCE4DF;color-scheme:light}
+.task-card:hover{border-color:var(--green)}
+.task-card select{background:#FFFFFF;color:#101A14;border:1px solid #DCE4DF}
+.kanban-col{background:#0B0F0D;border-color:#25302A;--text-primary:#E6EEE8;--text-secondary:#A9B8AF;--text-tertiary:#869790;--border:#25302A;
+  --red-light:rgba(255,107,94,.14);--red-dark:#FF8A7D;--amber-light:rgba(245,181,68,.14);--amber-dark:#F8C66E;
+  --green-light:rgba(61,220,132,.13);--green-dark:#5BE597;--purple-light:rgba(183,148,255,.14);--purple-dark:#C7ACFF}
 .kc-bar{height:2px;border-radius:99px;margin-bottom:12px}
 .col-todo .kc-bar{background:var(--red)}
 .col-inp .kc-bar{background:var(--amber)}
