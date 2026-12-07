@@ -369,7 +369,15 @@ td.late{color:var(--red-dark)}
 
 /* ── KANBAN ── */
 .kanban{display:grid;grid-template-columns:repeat(var(--kanban-cols,4),minmax(0,1fr));gap:12px}
-.kanban-col{background:var(--side-bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px;min-height:340px;min-width:0}
+.kanban-col{background:var(--side-bg);border:1px solid var(--border);border-radius:var(--radius);padding:0 14px 14px;min-height:340px;min-width:0;
+  max-height:calc(100vh - 250px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:#3A4A40 transparent}
+.kanban-col::-webkit-scrollbar{width:6px}
+.kanban-col::-webkit-scrollbar-thumb{background:#3A4A40;border-radius:99px}
+/* Each list scrolls on its own; its title and count stay pinned at the top */
+.kanban-col>.kc-bar,.kanban-col>.kc-header{position:sticky;z-index:2;background:#0B0F0D}
+.kanban-col>.kc-bar{top:0;margin:0 -14px 0;border-radius:0;box-shadow:0 14px 0 #0B0F0D}
+.kanban-col>.kc-header{top:2px;padding:14px 0 12px;margin:0}
+@media (max-width:860px){.kanban-col{max-height:70vh}}
 /* Dark task lists, white task cards in both themes: light-palette tokens scoped to each card */
 .task-card{
   --surface:#F2F5F3;--surface-2:#EAF0EC;--bg:#FFFFFF;--side-bg:#FFFFFF;
@@ -1748,7 +1756,8 @@ function sortedTasks(arr){
   if(s==='date-asc') return a.sort((x,y)=>{const dx=x.fields[F.tasks.due]||'9999',dy=y.fields[F.tasks.due]||'9999';return dx<dy?-1:dx>dy?1:0;});
   if(s==='date-desc') return a.sort((x,y)=>{const dx=x.fields[F.tasks.due]||'',dy=y.fields[F.tasks.due]||'';return dx>dy?-1:dx<dy?1:0;});
   if(s==='priority') return a.sort((x,y)=>(PRI_ORDER[sv(x.fields[F.tasks.priority])||'']??3)-(PRI_ORDER[sv(y.fields[F.tasks.priority])||'']??3));
-  return a;
+  // Default: earliest due date first, undated last
+  return a.sort((x,y)=>{const dx=x.fields[F.tasks.due]||'9999',dy=y.fields[F.tasks.due]||'9999';return dx<dy?-1:dx>dy?1:0;});
 }
 
 // Week-by-week reveal: a dated task appears only once its Mon-Sun week has started.
