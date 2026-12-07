@@ -370,6 +370,19 @@ td.late{color:var(--red-dark)}
 /* ── KANBAN ── */
 .kanban{display:grid;grid-template-columns:repeat(var(--kanban-cols,4),minmax(0,1fr));gap:12px}
 .kanban-col{background:var(--side-bg);border:1px solid var(--border);border-radius:var(--radius);padding:14px;min-height:340px;min-width:0}
+/* White task lists in both themes: light-palette tokens scoped to each list */
+.kanban-col{
+  --surface:#F2F5F3;--surface-2:#EAF0EC;--bg:#FFFFFF;--side-bg:#FFFFFF;
+  --border:#DCE4DF;--border-subtle:#EEF3F0;
+  --text-primary:#101A14;--text-secondary:#46564C;--text-tertiary:#66766C;
+  --green:#16A34A;--green-light:#DDF3E5;--green-dark:#137A3A;--green-ink:#FFFFFF;
+  --blue-light:#DFE8FD;--blue-dark:#1D4ED8;
+  --amber:#D97706;--amber-light:#FDF0D5;--amber-dark:#92400E;
+  --red:#DC2626;--red-light:#FDE2E1;--red-dark:#B91C1C;
+  --purple:#7C3AED;--purple-light:#EDE5FD;--purple-dark:#6D28D9;
+  color:var(--text-primary);background:#FFFFFF;border-color:#DCE4DF;color-scheme:light}
+.kanban-col .task-card:hover{border-color:var(--green)}
+.kanban-col select{background:#FFFFFF;color:#101A14;border:1px solid #DCE4DF}
 .kc-bar{height:2px;border-radius:99px;margin-bottom:12px}
 .col-todo .kc-bar{background:var(--red)}
 .col-inp .kc-bar{background:var(--amber)}
@@ -1731,7 +1744,7 @@ function sortedTasks(arr){
   const s=S.taskSort||'default';
   if(s==='date-asc') return a.sort((x,y)=>{const dx=x.fields[F.tasks.due]||'9999',dy=y.fields[F.tasks.due]||'9999';return dx<dy?-1:dx>dy?1:0;});
   if(s==='date-desc') return a.sort((x,y)=>{const dx=x.fields[F.tasks.due]||'',dy=y.fields[F.tasks.due]||'';return dx>dy?-1:dx<dy?1:0;});
-  if(s==='priority') return a.sort((x,y)=>(PRI_ORDER[x.fields[F.tasks.priority]||'']||3)-(PRI_ORDER[y.fields[F.tasks.priority]||'']||3));
+  if(s==='priority') return a.sort((x,y)=>(PRI_ORDER[sv(x.fields[F.tasks.priority])||'']??3)-(PRI_ORDER[sv(y.fields[F.tasks.priority])||'']??3));
   return a;
 }
 
@@ -1752,7 +1765,7 @@ function renderTasks(){
   const note=document.getElementById('tasks-upcoming');
   if(note)note.textContent=hidden?`${hidden} upcoming task${hidden===1?'':'s'} hidden. Next week's appear on Monday.`:'';
   if(v==='list'){
-    el.innerHTML=`<div class="card"><table class="data-table"><thead><tr><th>Task</th><th>Status</th><th>Priority</th><th>Due date</th></tr></thead><tbody>${sorted.filter(r=>r.fields[F.tasks.name]).map(r=>`<tr onclick="openTaskDetail('${r.id}')" style="cursor:pointer"><td style="font-weight:600">${r.fields[F.tasks.name]||''}</td><td><span class="badge ${badgeCls(getStatus(r))}">${getStatus(r)}</span></td><td><span class="badge ${r.fields[F.tasks.priority]==='High'?'btodo':r.fields[F.tasks.priority]==='Low'?'bdone':'binp'}">${r.fields[F.tasks.priority]||'—'}</span></td><td style="color:var(--text-secondary)">${r.fields[F.tasks.due]||'—'}</td></tr>`).join('')}</tbody></table></div>`;
+    el.innerHTML=`<div class="card"><table class="data-table"><thead><tr><th>Task</th><th>Status</th><th>Priority</th><th>Due date</th></tr></thead><tbody>${sorted.filter(r=>r.fields[F.tasks.name]).map(r=>`<tr onclick="openTaskDetail('${r.id}')" style="cursor:pointer"><td style="font-weight:600">${r.fields[F.tasks.name]||''}</td><td><span class="badge ${badgeCls(getStatus(r))}">${getStatus(r)}</span></td><td><span class="badge ${sv(r.fields[F.tasks.priority])==='High'?'btodo':sv(r.fields[F.tasks.priority])==='Low'?'bdone':'binp'}">${sv(r.fields[F.tasks.priority])||'—'}</span></td><td style="color:var(--text-secondary)">${r.fields[F.tasks.due]||'—'}</td></tr>`).join('')}</tbody></table></div>`;
     return;
   }
   const monthCols=getVisibleMonthCols().map(m=>({k:m,cls:'col-month',l:m}));
@@ -1790,7 +1803,7 @@ function taskCard(r){
   const cat=getCat(r);
   const day=getDay(r);
   const time=getTime(r);
-  const pri=r.fields[F.tasks.priority]||'';
+  const pri=sv(r.fields[F.tasks.priority])||'';
   const name=r.fields[F.tasks.name]||'';
   if(!name)return '';
   const priCls=pri==='High'?'tag-hi':pri==='Low'?'tag-lo':'tag-med';
@@ -1855,7 +1868,7 @@ function openTaskDetail(id){
   const r=S.tasks.find(t=>t.id===id);
   if(!r)return;
   const s=getStatus(r);
-  const pri=r.fields[F.tasks.priority]||'';
+  const pri=sv(r.fields[F.tasks.priority])||'';
   const priCls=pri==='High'?'tag-hi':pri==='Low'?'tag-lo':'tag-med';
 
   document.getElementById('tdm-title').textContent=r.fields[F.tasks.name]||'Task';
