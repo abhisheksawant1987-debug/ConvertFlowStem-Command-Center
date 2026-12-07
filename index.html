@@ -689,7 +689,7 @@ td.late{color:var(--red-dark)}
 <!-- WEEKLY TASKS -->
 <div id="tasks" class="page">
   <div class="pg-header">
-    <div><div class="pg-title">Weekly tasks</div><div class="pg-sub" id="tasks-sub"></div></div>
+    <div><div class="pg-title">Weekly tasks</div><div class="pg-sub" id="tasks-sub"></div><div class="pg-sub" id="tasks-upcoming"></div></div>
     <div style="display:flex;gap:8px">
       <button class="btn btn-s" id="archive-btn" onclick="archiveCompleted()" title="Move all Completed tasks into this month's column"></button>
       <button class="btn btn-p" onclick="openModal('task-modal')">+ Add task</button>
@@ -1447,8 +1447,9 @@ function renderOverview(){
   tbody.innerHTML+=`<tr class="trow-total"><td>TOTAL</td><td></td><td>$${tt.toLocaleString()}</td><td style="font-weight:700;color:var(--green-dark)">$${ovTa.toFixed(2)}</td><td class="${ovTa>=tt?'gap-pos':'gap-neg'}">${ovTa>=tt?'+$'+(ovTa-tt).toFixed(2):'-$'+(tt-ovTa).toFixed(2)}</td></tr>`;
   const od=S.outreach;
   ['today','week','month'].forEach((k,i)=>{const t=SETTINGS.dmTargets||{};const goals=[t.day||1,t.week||1,t.month||1];const v=od[k]||0;document.getElementById('ob-'+k).style.width=Math.min((v/goals[i])*100,100)+'%';document.getElementById('ov-'+k).textContent=v;});
-  const done=S.tasks.filter(r=>getStatus(r).toLowerCase()==='completed').length;
-  const total=S.tasks.length||8;
+  const vt=visibleTasks();// this week's and unfinished tasks only, not the hidden weeks ahead
+  const done=vt.filter(r=>getStatus(r).toLowerCase()==='completed').length;
+  const total=vt.length||1;
   const tp=Math.round((done/total)*100);
   document.getElementById('tp-title').textContent=done+' of '+total+' tasks complete';
   document.getElementById('tp-pct').textContent=tp+'%';
@@ -1734,10 +1735,22 @@ function sortedTasks(arr){
   return a;
 }
 
+// Week-by-week reveal: a dated task appears only once its Mon-Sun week has started.
+// Unfinished tasks from earlier weeks stay visible; Backlog tasks are hidden.
+function weekEndKey(){return addDaysKey(weekStartKey(getTodayKey()),6);}
+function taskVisible(r){
+  if(getArchiveMonth(r)===STALE_BACKLOG)return false;
+  const due=(r.fields[F.tasks.due]||'').slice(0,10);
+  return !due||due<=weekEndKey();
+}
+function visibleTasks(){return S.tasks.filter(taskVisible);}
 function renderTasks(){
   const v=S.taskView;
   const el=document.getElementById('tasks-board');
-  const sorted=sortedTasks(S.tasks);
+  const sorted=sortedTasks(visibleTasks());
+  const hidden=S.tasks.filter(r=>getArchiveMonth(r)!==STALE_BACKLOG&&!taskVisible(r)).length;
+  const note=document.getElementById('tasks-upcoming');
+  if(note)note.textContent=hidden?`${hidden} upcoming task${hidden===1?'':'s'} hidden. Next week's appear on Monday.`:'';
   if(v==='list'){
     el.innerHTML=`<div class="card"><table class="data-table"><thead><tr><th>Task</th><th>Status</th><th>Priority</th><th>Due date</th></tr></thead><tbody>${sorted.filter(r=>r.fields[F.tasks.name]).map(r=>`<tr onclick="openTaskDetail('${r.id}')" style="cursor:pointer"><td style="font-weight:600">${r.fields[F.tasks.name]||''}</td><td><span class="badge ${badgeCls(getStatus(r))}">${getStatus(r)}</span></td><td><span class="badge ${r.fields[F.tasks.priority]==='High'?'btodo':r.fields[F.tasks.priority]==='Low'?'bdone':'binp'}">${r.fields[F.tasks.priority]||'—'}</span></td><td style="color:var(--text-secondary)">${r.fields[F.tasks.due]||'—'}</td></tr>`).join('')}</tbody></table></div>`;
     return;
@@ -1745,10 +1758,10 @@ function renderTasks(){
   const monthCols=getVisibleMonthCols().map(m=>({k:m,cls:'col-month',l:m}));
   const cols=v==='board'
     ?[{k:'To Do',cls:'col-todo',l:'To Do'},{k:'Not Started',cls:'col-block',l:'Not Started'},{k:'In Progress',cls:'col-inp',l:'In Progress'},{k:'Completed',cls:'col-done',l:'Completed'},...monthCols]
-    :['Mon','Tue','Wed','Thu','Fri','Sat'].map(d=>({k:d,cls:'col-todo',l:d}));
+    :['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>({k:d,cls:'col-todo',l:d}));
   const gfn=v==='board'?r=>{const am=getArchiveMonth(r);return am||getStatus(r);}:r=>getDay(r);
-  const totalCols=v==='board'?4+monthCols.length:6;
-  const kanbanStyle=v==='day'?'--kanban-cols:6':`--kanban-cols:${totalCols}`;
+  const totalCols=v==='board'?4+monthCols.length:7;
+  const kanbanStyle=v==='day'?'--kanban-cols:7':`--kanban-cols:${totalCols}`;
   el.innerHTML=`<div class="kanban" style="${kanbanStyle}">`+cols.map(col=>{
     const items=sorted.filter(r=>gfn(r)===col.k);
     return `<div class="kanban-col ${col.cls}"><div class="kc-bar"></div><div class="kc-header"><div class="kc-title">${col.l}</div><div class="kc-count">${items.length}</div></div>${items.map(r=>taskCard(r)).join('')}</div>`;
